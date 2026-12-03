@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "DRUMLIB Garage Edition",
+  "short_name": "DRUMLIB",
+  "description": "Your personal drum song library and visual notebook.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171916",
+  "theme_color": "#20231d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

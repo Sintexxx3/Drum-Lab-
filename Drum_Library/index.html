@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#20231d">
+<meta name="description" content="Your personal drum song library and visual notebook.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>DRUMLIB // Garage Edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+ --bg:#171916;--panel:#22251f;--panel2:#2d3128;--line:#45483b;--text:#eee9dc;
+ --muted:#aaa995;--accent:#f28b35;--accent2:#c6d06a;--danger:#ef7770;
+ --paper:#d8d0b9;--ink:#20231c;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;
+ background-color:var(--bg);
+ background-image:radial-gradient(ellipse at 15% 5%,#343a2a55,transparent 38%),radial-gradient(ellipse at 90% 40%,#6a3c1d22,transparent 35%),repeating-linear-gradient(0deg,#ffffff04 0px,#ffffff04 1px,transparent 1px,transparent 4px)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;z-index:-1;background-image:repeating-linear-gradient(115deg,transparent 0 3px,#b9b49a18 4px,transparent 5px 9px)}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid #555847;background:#303429;color:var(--text);border-radius:5px;padding:10px 14px;font-weight:700;letter-spacing:.02em;box-shadow:2px 2px 0 #090b08;transition:transform .12s,border-color .12s,background .12s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}
+button:active{transform:translate(1px,1px);box-shadow:none}
+button.primary{background:var(--accent);border-color:#ffb36f;color:#21180f;text-transform:uppercase;letter-spacing:.07em}
+button.danger{color:#ffaaa1;border-color:#814e45}
+header{padding-top:env(safe-area-inset-top);height:calc(76px + env(safe-area-inset-top));border-bottom:3px solid var(--accent);display:flex;align-items:center;justify-content:space-between;padding:0 max(28px,calc((100vw - 1100px)/2));background:#20231d;position:sticky;top:0;z-index:3;box-shadow:0 5px 18px #0007}
+header:after{content:"";position:absolute;bottom:-3px;left:0;width:22%;height:3px;background:var(--accent2)}
+.brand{font:900 27px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.brand span{color:var(--accent)}
+#crumb{font:500 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+main{max-width:1100px;margin:42px auto;padding:0 24px;padding-bottom:env(safe-area-inset-bottom)}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}
+h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.035em}
+h1{font-size:clamp(34px,5vw,48px);line-height:.98;margin:0 0 9px;font-weight:900;text-shadow:2px 2px 0 #000}
+h1:after{content:"";display:block;width:54px;height:4px;background:var(--accent);margin-top:12px;transform:skewX(-25deg)}
+h2{font-size:25px;margin:0 0 5px}
+h3{margin:0 0 8px}
+.muted,.sub{color:var(--muted)}.sub{margin:0;font-size:13px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:17px}
+.tile{position:relative;overflow:hidden;background:linear-gradient(145deg,#30352b,#20231e 72%);border:1px solid #555a47;border-radius:7px;padding:19px;min-height:154px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:5px 5px 0 #090b08, inset 0 1px #ffffff12}
+.tile:before{content:"";position:absolute;right:-22px;top:18px;width:90px;height:9px;background:var(--accent);transform:rotate(42deg);opacity:.9}
+.tile:after{content:"";position:absolute;inset:7px;border:1px dashed #ffffff12;pointer-events:none}
+.tile .emoji{font-size:27px;filter:grayscale(.2)}
+.tile strong{font:800 25px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;max-width:85%}
+.tile small{color:var(--accent2);font:500 10px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.12em}
+.panel{background:linear-gradient(135deg,#292d25,#20231e);border:1px solid #4a4e40;border-radius:7px;padding:21px;margin:19px 0;box-shadow:4px 4px 0 #090b08;position:relative}
+.panel:before{content:"";position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#777b68;box-shadow:-12px 0 #777b68,-24px 0 #777b68}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}.hidden{display:none!important}
+input[type=text],textarea{background:#171a16;color:var(--text);border:1px solid #555a49;border-radius:4px;padding:11px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #f28b3522}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font:500 11px 'IBM Plex Mono',monospace;color:var(--muted);text-transform:uppercase}
+.songrow{display:flex;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px dashed #555847}
+.songrow:last-child{border:0}
+.songrow button.open{flex:1;text-align:left;background:transparent;border:0;box-shadow:none;padding:7px 10px}
+.songrow button.open strong{font:700 21px 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.songrow small{display:block;color:var(--muted);font:10px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+.back{margin-bottom:20px;background:transparent;border:1px solid #626650;color:var(--accent2);box-shadow:none}
+.songhead{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;flex-wrap:wrap}
+audio{width:100%;margin:10px 0 14px;accent-color:var(--accent)}
+.audioitem{background:#181b17;border:1px dashed #5a5d4c;padding:15px;border-radius:5px;margin:12px 0}
+.audioitem strong{font:700 17px 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2)}
+.audioitem input{display:block;margin-top:10px;color:var(--muted);font-size:12px}
+.editor{min-height:260px;background:#171a16;border:1px solid #626650;border-radius:4px;padding:18px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.9 'IBM Plex Mono',monospace;box-shadow:inset 0 0 22px #0005}
+.editor:focus{border-color:var(--accent)}
+.editor:empty:before{content:attr(data-placeholder);color:#777b6a}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.swatch{width:29px;height:29px;padding:0;border-radius:3px;border:2px solid #ddd5c255;box-shadow:1px 2px 0 #080a07}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.toolbar select{background:#171a16;color:var(--text);border:1px solid #555a49;border-radius:4px;padding:9px;font:12px 'IBM Plex Mono',monospace}
+.toolbar label{font:11px 'IBM Plex Mono',monospace;text-transform:uppercase}
+input[type=color]{vertical-align:middle;width:30px;height:28px;padding:1px;background:#171a16;border:1px solid #555a49;border-radius:3px}
+.notehint{font-size:12px;color:var(--muted);margin-top:11px}
+.empty{border:1px dashed #666a58;padding:38px 20px;text-align:center;border-radius:5px;color:var(--muted);font:12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+footer{max-width:1100px;margin:30px auto 45px;padding:0 24px;color:#858775;font:10px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.07em}
+@media(max-width:600px){header{padding:0 15px}main{padding:0 15px;margin-top:27px}.topline{align-items:flex-start;flex-direction:column}header #crumb{font-size:9px}.songhead{flex-direction:column}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🥁 DRUM<span>LIB</span> <small style="font:500 10px 'IBM Plex Mono',monospace;color:#aaa995;letter-spacing:.15em">GARAGE EDITION</small></div><div class="row" style="gap:12px"><div class="muted" id="crumb">Your personal drum notebook</div><button id="installApp" class="primary hidden" style="padding:8px 11px;font-size:11px">＋ INSTALL APP</button></div></header>
+<main>
+<section id="home">
+ <div class="topline"><div><h1>Your library</h1><p class="sub">Bands, artists, songs and your own drum notes.</p></div><button class="primary" id="addCategory">＋ New category</button></div>
+ <div id="categories" class="grid"></div>
+</section>
+<section id="categoryView" class="hidden">
+ <button class="back" id="backHome">← Library</button>
+ <div class="topline"><div><h1 id="categoryTitle"></h1><p class="sub">Your songs</p></div><div class="row"><button id="renameCategory">Rename</button><button class="danger" id="deleteCategory">Delete category</button><button class="primary" id="addSong">＋ Add song</button></div></div>
+ <div class="panel" id="songs"></div>
+</section>
+<section id="songView" class="hidden">
+ <button class="back" id="backCategory">← Songs</button>
+ <div class="songhead"><div><h1 id="songTitle"></h1><p class="sub" id="songCategory"></p></div><div class="row"><button id="renameSong">Rename</button><button class="danger" id="deleteSong">Delete song</button></div></div>
+ <div class="panel">
+  <h2>Audio files</h2><p class="sub">Import your original and drumless versions. Playback is independent from your notes.</p>
+  <div class="audioitem"><strong>Original version</strong><input type="file" accept="audio/*" id="originalFile"><div id="originalPlayer"></div></div>
+  <div class="audioitem"><strong>Drumless version</strong><input type="file" accept="audio/*" id="drumlessFile"><div id="drumlessPlayer"></div></div>
+ </div>
+ <div class="panel">
+  <div class="row"><div><h2>Drum notes</h2><p class="sub">A visual notebook. Notes do not make sound or sync to the song.</p></div><div class="spacer"></div><button id="saveNotes" class="primary">Save notes</button></div>
+  <div class="toolbar">
+   <select id="symbol"><option>X · Hi-hat</option><option>S · Snare</option><option>K · Kick</option><option>F · Floor tom</option><option>T · Other tom</option><option>C · Cymbal</option></select>
+   <button id="insertSymbol">Insert symbol</button><button id="insertBar">Insert bar |</button><button id="insertSpace">Space</button>
+   <label class="muted">Text colour <input type="color" id="color" value="#a78bfa"></label>
+   <button id="applyColor">Colour selection</button>
+  </div>
+  <div class="palette" id="palette"></div>
+  <div id="editor" class="editor" contenteditable="true" spellcheck="false" data-placeholder="Write your pattern here...&#10;&#10;Example: X   X   X   X&#10;      K       S"></div>
+  <p class="notehint">Tip: select symbols or text, then choose a colour. You can type freely, use spaces, add section labels and arrange patterns however you like.</p>
+ </div>
+ <div class="panel"><h2>Song description / reminders</h2><textarea id="description" rows="4" placeholder="Anything you want to remember about this song..."></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="primary" id="saveDescription">Save description</button></div></div>
+</section>
+</main>
+<footer>GARAGE EDITION // LOCAL LIBRARY // BACK UP YOUR DATA REGULARLY</footer>
+<script>
+const DB='drum-library-v1';
+let state={categories:[]}, currentCategory=null,currentSong=null,db;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function audioPut(key,file){return new Promise((resolve,reject)=>{const tx=db.transaction('audio','readwrite');tx.objectStore('audio').put(file,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function audioGet(key){return new Promise(resolve=>{const tx=db.transaction('audio','readonly'),r=tx.objectStore('audio').get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)})}
+function audioDelete(key){const tx=db.transaction('audio','readwrite');tx.objectStore('audio').delete(key)}
+function save(){localStorage.setItem('drumLibraryData',JSON.stringify(state))}
+function load(){try{state=JSON.parse(localStorage.getItem('drumLibraryData'))||{categories:[]}}catch{state={categories:[]}}}
+function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
+function show(which){['home','categoryView','songView'].forEach(x=>$(x).classList.toggle('hidden',x!==which));$('crumb').textContent=which==='home'?'Your personal drum notebook':which==='categoryView'?'Category':'Song notebook'}
+function renderHome(){show('home');$('categories').innerHTML='';if(!state.categories.length){$('categories').innerHTML='<div class="empty">No categories yet. Create your first band or artist.</div>';return}
+state.categories.forEach(c=>{const b=document.createElement('button');b.className='tile';b.innerHTML=`<span class="emoji">🎵</span><strong></strong><small>${c.songs.length} song${c.songs.length===1?'':'s'}</small>`;b.querySelector('strong').textContent=c.name;b.onclick=()=>openCategory(c.id);$('categories').append(b)})}
+function cat(){return state.categories.find(c=>c.id===currentCategory)}
+function song(){return cat()?.songs.find(s=>s.id===currentSong)}
+function openCategory(id){currentCategory=id;const c=cat();$('categoryTitle').textContent=c.name;renderSongs();show('categoryView')}
+function renderSongs(){const c=cat();$('songs').innerHTML='';if(!c.songs.length){$('songs').innerHTML='<div class="empty">No songs here yet. Add one to get started.</div>';return}
+c.songs.forEach(s=>{const row=document.createElement('div');row.className='songrow';const b=document.createElement('button');b.className='open';b.innerHTML='<strong></strong><small>Open song notebook</small>';b.querySelector('strong').textContent=s.name;b.onclick=()=>openSong(s.id);row.append(b);$('songs').append(row)})}
+async function openSong(id){currentSong=id;const s=song();$('songTitle').textContent=s.name;$('songCategory').textContent=cat().name;$('editor').innerHTML=s.notes||'';$('description').value=s.description||'';show('songView');await renderAudio('original');await renderAudio('drumless')}
+async function renderAudio(type){const file=await audioGet(`${currentSong}:${type}`);const target=$(type+'Player');target.innerHTML='';if(file){const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(file);target.append(a);const label=document.createElement('small');label.className='muted';label.textContent=file.name;target.append(label)}else{const p=document.createElement('p');p.className='muted';p.textContent='No file imported yet.';target.append(p)}}
+$('addCategory').onclick=()=>{const name=prompt('Category name (for example, Linkin Park):');if(!name?.trim())return;state.categories.push({id:uid(),name:name.trim(),songs:[]});save();renderHome()};
+$('backHome').onclick=renderHome;$('backCategory').onclick=()=>openCategory(currentCategory);
+$('addSong').onclick=()=>{const name=prompt('Song name:');if(!name?.trim())return;cat().songs.push({id:uid(),name:name.trim(),notes:'',description:''});save();renderSongs()};
+$('renameCategory').onclick=()=>{const n=prompt('New category name:',cat().name);if(n?.trim()){cat().name=n.trim();save();openCategory(currentCategory)}};
+$('deleteCategory').onclick=()=>{if(!confirm('Delete this category and its song list? Audio files for its songs will also be removed.'))return;cat().songs.forEach(s=>['original','drumless'].forEach(t=>audioDelete(`${s.id}:${t}`)));state.categories=state.categories.filter(c=>c.id!==currentCategory);save();renderHome()};
+$('renameSong').onclick=()=>{const n=prompt('New song name:',song().name);if(n?.trim()){song().name=n.trim();save();$('songTitle').textContent=n.trim();renderSongs()}};
+$('deleteSong').onclick=()=>{if(!confirm('Delete this song and its imported audio?'))return;['original','drumless'].forEach(t=>audioDelete(`${currentSong}:${t}`));cat().songs=cat().songs.filter(s=>s.id!==currentSong);save();openCategory(currentCategory)};
+for(const type of ['original','drumless'])$(type+'File').onchange=async e=>{const f=e.target.files[0];if(!f)return;await audioPut(`${currentSong}:${type}`,f);await renderAudio(type);e.target.value=''};
+$('insertSymbol').onclick=()=>insertText($('symbol').value[0]);$('insertBar').onclick=()=>insertText(' | ');$('insertSpace').onclick=()=>insertText('   ');
+function insertText(t){$('editor').focus();const sel=getSelection();if(!sel.rangeCount){$('editor').append(document.createTextNode(t));return}const r=sel.getRangeAt(0);r.deleteContents();const n=document.createTextNode(t);r.insertNode(n);r.setStartAfter(n);r.collapse(true);sel.removeAllRanges();sel.addRange(r)}
+$('applyColor').onclick=()=>{const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;const span=document.createElement('span');span.style.color=$('color').value;try{span.append(sel.getRangeAt(0).extractContents());sel.getRangeAt(0).insertNode(span)}catch{}};
+const colors=['#f87171','#fb923c','#facc15','#4ade80','#38bdf8','#818cf8','#c084fc','#f472b6','#f1f2f5'];
+colors.forEach(c=>{const b=document.createElement('button');b.className='swatch';b.style.background=c;b.title=c;b.onclick=()=>{$('color').value=c};$('palette').append(b)});
+$('saveNotes').onclick=()=>{song().notes=$('editor').innerHTML;save();toast('Notes saved')};
+$('saveDescription').onclick=()=>{song().description=$('description').value;save();toast('Description saved')};
+function toast(msg){const old=$('toast');if(old)old.remove();const t=document.createElement('div');t.id='toast';t.textContent=msg;t.style='position:fixed;bottom:22px;right:22px;background:#282b34;border:1px solid #555;padding:12px 18px;border-radius:10px;z-index:10';document.body.append(t);setTimeout(()=>t.remove(),1800)}
+// Save edits automatically when leaving the editor or switching songs.
+$('editor').addEventListener('input',()=>{if(song()){song().notes=$('editor').innerHTML;save()}});
+$('description').addEventListener('input',()=>{if(song()){song().description=$('description').value;save()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(song()){song().notes=$('editor').innerHTML;song().description=$('description').value;save();toast('Saved')}}});
+
+// PWA: cache the app shell for offline launches after the first successful visit.
+let deferredInstallPrompt = null;
+const installButton = document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.classList.remove('hidden');
+});
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) {
+      alert('To install: open your browser menu and choose "Add to Home Screen" or "Install app".');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.classList.add('hidden');
+  });
+  window.addEventListener('appinstalled', () => installButton.classList.add('hidden'));
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline support could not be enabled:', err));
+  });
+}
+// Ask the browser to preserve this site's local database where supported.
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().then(granted => {
+    console.info(granted ? 'Persistent local storage granted.' : 'Browser may manage local storage automatically.');
+  }).catch(() => {});
+}
+
+(async()=>{db=await openDB();load();renderHome()})();
+</script>
+</body>
+</html>
